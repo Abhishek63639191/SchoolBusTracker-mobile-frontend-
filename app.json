@@ -1,17 +1,14 @@
 {
   "expo": {
-    "name": "my-expo-app",
-    "slug": "my-expo-app",
-    "version": "1.0.0",
-
+    "name": "School Bus Tracker",
+    "slug": "School-Bus-Tracker",
+    "version": "1.0.1",
     "web": {
       "favicon": "./assets/favicon.png"
     },
-
     "experiments": {
       "tsconfigPaths": true
     },
-
     "plugins": [
       [
         "expo-splash-screen",
@@ -19,15 +16,21 @@
           "image": "./assets/splash.png",
           "backgroundColor": "#ffffff"
         }
+      ],
+      [
+        "react-native-maps",
+        {
+          "iosGoogleMapsApiKey": "AIzaSyDHJCNbCdKB9odFOMGj_mbcrh5b1D1o3AE",
+          "androidGoogleMapsApiKey": "AIzaSyDHJCNbCdKB9odFOMGj_mbcrh5b1D1o3AE"
+        }
       ]
     ],
-
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-
     "userInterfaceStyle": "light",
-
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true
     },
@@ -35,6 +38,15 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
+      },
+      "package": "com.abhishekchavan.SchoolBusTracker",
+      "versionCode": 1,
+      "permissions": []
+
+    },
+    "extra": {
+      "eas": {
+        "projectId": "51546ef2-2775-4f7e-87ed-353177d197ab"
       }
     }
   }
