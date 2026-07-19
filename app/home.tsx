@@ -31,7 +31,7 @@ export default function HomeScreen({ navigation }: { navigation: any }) {
 
       // Student Details
       const studentRes = await fetch(
-        `http://192.168.1.7:4000/api/students/parent/${parentData.id}`
+        `https://schoolbustracker-backend-parent.onrender.com/api/students/parent/${parentData.id}`
       );
 
       const studentJson = await studentRes.json();
@@ -41,7 +41,7 @@ export default function HomeScreen({ navigation }: { navigation: any }) {
 
         // Bus Details
         const busRes = await fetch(
-          `http://192.168.1.7:4000/api/buses/${studentJson.student.bus_id}`
+          `https://schoolbustracker-backend-parent.onrender.com/api/buses/${studentJson.student.bus_id}`
         );
 
         const busJson = await busRes.json();

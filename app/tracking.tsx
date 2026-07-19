@@ -10,13 +10,28 @@ type RegionType = {
   longitudeDelta: number;
 };
 
-export default function TrackingScreen() {
-  const [region, setRegion] = useState<RegionType | null>(null);
+export default function TrackingScreen({
+  route,
+}: {
+  route: any;
+}) {
+  const { busId } = route.params;
 
+  console.log("Bus ID:", busId);
+  const [region, setRegion] = useState<RegionType | null>(null);
+  const [busLocation, setBusLocation] = useState<any>(null);
+  const [lastUpdated, setLastUpdated] = useState("");
   useEffect(() => {
     getLocation();
-  }, []);
 
+    fetchBusLocation();
+
+    const interval = setInterval(() => {
+      fetchBusLocation();
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, []);
   const getLocation = async () => {
     const { status } =
       await Location.requestForegroundPermissionsAsync();
@@ -36,11 +51,34 @@ export default function TrackingScreen() {
       longitudeDelta: 0.01,
     });
   };
+  const fetchBusLocation = async () => {
+    try {
+      const res = await fetch(
+        `https://schoolbustracker-backend-parent.onrender.com/api/tracking/bus/${busId}`
+      );
 
-  // Sample Bus Location
-  const busLocation = {
-    latitude: 12.975,
-    longitude: 77.605,
+      const data = await res.json();
+
+      console.log("Tracking Response:", data);
+
+      if (data.latitude && data.longitude) {
+        setBusLocation({
+          latitude: Number(data.latitude),
+          longitude: Number(data.longitude),
+        });
+
+        console.log("Bus Location State:", {
+          latitude: Number(data.latitude),
+          longitude: Number(data.longitude),
+        });
+
+        setLastUpdated(
+          new Date(data.updated_at).toLocaleTimeString()
+        );
+      }
+    } catch (err) {
+      console.log("Tracking Error:", err);
+    }
   };
 
   if (!region) {
@@ -57,22 +95,44 @@ export default function TrackingScreen() {
       <MapView
         provider={PROVIDER_GOOGLE}
         style={styles.map}
-        initialRegion={region}
+        region={
+          busLocation
+            ? {
+              latitude: busLocation.latitude,
+              longitude: busLocation.longitude,
+              latitudeDelta: 0.01,
+              longitudeDelta: 0.01,
+            }
+            : region!
+        }
         showsUserLocation={true}
         showsMyLocationButton={true}
       >
         {/* Bus Marker */}
-        <Marker
-          coordinate={busLocation}
-          title="School Bus"
-          description="Bus is on route"
-        />
+        {busLocation && (
+          <Marker
+            coordinate={busLocation}
+            title="School Bus"
+            description="Live Location"
+          />
+        )}
       </MapView>
 
       <View style={styles.infoCard}>
         <Text style={styles.title}>🚌 School Bus</Text>
-        <Text>Current Status: On Route</Text>
-        <Text>ETA: 12 Minutes</Text>
+        <Text>Current Status: Live Tracking</Text>
+
+        <Text>
+          Latitude: {busLocation?.latitude || "-"}
+        </Text>
+
+        <Text>
+          Longitude: {busLocation?.longitude || "-"}
+        </Text>
+
+        <Text>
+          Updated: {lastUpdated || "-"}
+        </Text>
       </View>
     </View>
   );
