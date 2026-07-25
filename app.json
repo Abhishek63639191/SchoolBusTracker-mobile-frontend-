@@ -2,9 +2,9 @@
   "expo": {
     "name": "Vision Track Parent",
     "slug": "School-Bus-Tracker",
-    "version": "1.0.2",
+    "version": "1.0.5",
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/appicon.png"
     },
     "experiments": {
       "tsconfigPaths": true
@@ -13,7 +13,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash.png",
+          "image": "./assets/appicon.png",
           "backgroundColor": "#ffffff"
         }
       ],
@@ -26,7 +26,7 @@
       ]
     ],
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/appicon.png",
     "userInterfaceStyle": "light",
     "assetBundlePatterns": [
       "**/*"
@@ -36,11 +36,11 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/appicon.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.abhishekchavan.SchoolBusTracker",
-      "versionCode": 2,
+      "versionCode": 5,
       "permissions": []
 
     },

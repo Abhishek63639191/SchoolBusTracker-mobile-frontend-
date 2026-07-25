@@ -8,6 +8,11 @@ import {
   StyleSheet,
   ImageBackground,
   StatusBar,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from "react-native";
 
 export default function LoginScreen({ navigation }: { navigation: any }) {
@@ -63,132 +68,137 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
       style={styles.background}
       resizeMode="cover"
     >
-      <View
-        style={[
-          styles.overlay,
-          {
-            backgroundColor: "rgba(255,255,255,0.2)",
-          },
-        ]}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <StatusBar barStyle="dark-content" />
-
-        {/* Logo */}
-        <View style={styles.logoContainer}>
-          <Text style={styles.logo}>🚌</Text>
-
-          <Text
-            style={[
-              styles.title,
-              { color: theme.text },
-            ]}
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1 }}
+            keyboardShouldPersistTaps="handled"
           >
-            School Bus Tracker
-          </Text>
+            <View style={styles.overlay}>
+              <StatusBar barStyle="dark-content" />
 
-          <Text
-            style={[
-              styles.subtitle,
-              { color: theme.subText },
-            ]}
-          >
-            Login to continue
-          </Text>
-        </View>
+              {/* Logo */}
+              <View style={styles.logoContainer}>
+                <Text style={styles.logo}>🚌</Text>
 
-        {/* Login Card */}
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.card,
-            },
-          ]}
-        >
-          <Text
-            style={[
-              styles.label,
-              { color: theme.text },
-            ]}
-          >
-            Email
-          </Text>
+                <Text
+                  style={[
+                    styles.title,
+                    { color: theme.text },
+                  ]}
+                >
+                  School Bus Tracker
+                </Text>
 
-          <TextInput
-            placeholder="Enter Email"
-            placeholderTextColor="#9CA3AF"
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-          />
+                <Text
+                  style={[
+                    styles.subtitle,
+                    { color: theme.subText },
+                  ]}
+                >
+                  Login to continue
+                </Text>
+              </View>
 
-          <Text
-            style={[
-              styles.label,
-              {
-                color: theme.text,
-                marginTop: 15,
-              },
-            ]}
-          >
-            Password
-          </Text>
-
-          <View style={styles.passwordContainer}>
-            <TextInput
-              placeholder="Enter Password"
-              placeholderTextColor="#9CA3AF"
-              style={styles.passwordInput}
-              secureTextEntry={secure}
-              value={password}
-              onChangeText={setPassword}
-            />
-
-            <TouchableOpacity
-              onPress={() => setSecure(!secure)}
-            >
-              <Text style={{ fontSize: 20 }}>
-                {secure ? "👁️" : "🙈"}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <TouchableOpacity>
-            <Text style={styles.forgot}>
-              Forgot Password?
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.loginButton}
-            onPress={handleLogin}
-          >
-            <Text style={styles.loginText}>
-              Login
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity>
-            <Text
-              style={[
-                styles.register,
-                { color: theme.text },
-              ]}
-            >
-              Don't have an account?
-              <Text
-                style={{
-                  color: "#2563EB",
-                  fontWeight: "bold",
-                }}
+              {/* Login Card */}
+              <View
+                style={[
+                  styles.card,
+                  {
+                    backgroundColor: theme.card,
+                  },
+                ]}
               >
-                {" "}
-                Register
-              </Text>
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+                <Text
+                  style={[
+                    styles.label,
+                    { color: theme.text },
+                  ]}
+                >
+                  Email
+                </Text>
+
+                <TextInput
+                  placeholder="Enter Email"
+                  placeholderTextColor="#9CA3AF"
+                  style={styles.input}
+                  value={email}
+                  onChangeText={setEmail}
+                />
+
+                <Text
+                  style={[
+                    styles.label,
+                    {
+                      color: theme.text,
+                      marginTop: 15,
+                    },
+                  ]}
+                >
+                  Password
+                </Text>
+
+                <View style={styles.passwordContainer}>
+                  <TextInput
+                    placeholder="Enter Password"
+                    placeholderTextColor="#9CA3AF"
+                    style={styles.passwordInput}
+                    secureTextEntry={secure}
+                    value={password}
+                    onChangeText={setPassword}
+                  />
+
+                  <TouchableOpacity
+                    onPress={() => setSecure(!secure)}
+                  >
+                    <Text style={{ fontSize: 20 }}>
+                      {secure ? "👁️" : "🙈"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity>
+                  <Text style={styles.forgot}>
+                    Forgot Password?
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.loginButton}
+                  onPress={handleLogin}
+                >
+                  <Text style={styles.loginText}>
+                    Login
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity>
+                  <Text
+                    style={[
+                      styles.register,
+                      { color: theme.text },
+                    ]}
+                  >
+                    Don't have an account?
+                    <Text
+                      style={{
+                        color: "#2563EB",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      {" "}
+                      Register
+                    </Text>
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </ScrollView>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
     </ImageBackground>
   );
 }

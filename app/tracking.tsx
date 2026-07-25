@@ -1,6 +1,6 @@
 import * as Location from "expo-location";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, StyleSheet, Text, View, Image } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 
 type RegionType = {
@@ -21,14 +21,16 @@ export default function TrackingScreen({
   const [region, setRegion] = useState<RegionType | null>(null);
   const [busLocation, setBusLocation] = useState<any>(null);
   const [lastUpdated, setLastUpdated] = useState("");
+  const mapRef = useRef<MapView>(null);
+  const firstLoad = useRef(true);
+  const [mapReady, setMapReady] = useState(false);
+
   useEffect(() => {
     getLocation();
 
     fetchBusLocation();
 
-    const interval = setInterval(() => {
-      fetchBusLocation();
-    }, 2000);
+    const interval = setInterval(fetchBusLocation, 2000);
 
     return () => clearInterval(interval);
   }, []);
@@ -62,11 +64,35 @@ export default function TrackingScreen({
       console.log("Tracking Response:", data);
 
       if (data.latitude && data.longitude) {
-        setBusLocation({
+        const location = {
           latitude: Number(data.latitude),
           longitude: Number(data.longitude),
+        };
+
+        setBusLocation((prev: any) => {
+          if (
+            prev &&
+            prev.latitude === location.latitude &&
+            prev.longitude === location.longitude
+          ) {
+            return prev;
+          }
+
+          return location;
         });
 
+        if (mapReady && firstLoad.current) {
+          mapRef.current?.animateToRegion(
+            {
+              ...location,
+              latitudeDelta: 0.01,
+              longitudeDelta: 0.01,
+            },
+            1000
+          );
+
+          firstLoad.current = false;
+        }
         console.log("Bus Location State:", {
           latitude: Number(data.latitude),
           longitude: Number(data.longitude),
@@ -93,18 +119,16 @@ export default function TrackingScreen({
   return (
     <View style={styles.container}>
       <MapView
+        ref={mapRef}
         provider={PROVIDER_GOOGLE}
         style={styles.map}
-        region={
-          busLocation
-            ? {
-              latitude: busLocation.latitude,
-              longitude: busLocation.longitude,
-              latitudeDelta: 0.01,
-              longitudeDelta: 0.01,
-            }
-            : region!
-        }
+        initialRegion={{
+          latitude: region.latitude,
+          longitude: region.longitude,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        }}
+        onMapReady={() => setMapReady(true)}
         showsUserLocation={true}
         showsMyLocationButton={true}
       >
@@ -114,7 +138,16 @@ export default function TrackingScreen({
             coordinate={busLocation}
             title="School Bus"
             description="Live Location"
-          />
+          >
+            <Image
+              source={require("../assets/bus-icon.png")}
+              style={{
+                width: 45,
+                height: 45,
+                resizeMode: "contain",
+              }}
+            />
+          </Marker>
         )}
       </MapView>
 
@@ -155,7 +188,7 @@ const styles = StyleSheet.create({
 
   infoCard: {
     position: "absolute",
-    bottom: 20,
+    bottom: 60,
     left: 20,
     right: 20,
     backgroundColor: "#fff",
