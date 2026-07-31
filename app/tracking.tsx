@@ -1,7 +1,13 @@
 import * as Location from "expo-location";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View, Image } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, {
+  Marker,
+  PROVIDER_GOOGLE,
+  Polyline,
+} from "react-native-maps";
+
+import polyline from "@mapbox/polyline";
 
 type RegionType = {
   latitude: number;
@@ -21,19 +27,73 @@ export default function TrackingScreen({
   const [region, setRegion] = useState<RegionType | null>(null);
   const [busLocation, setBusLocation] = useState<any>(null);
   const [lastUpdated, setLastUpdated] = useState("");
+  const [distance, setDistance] = useState("");
+  const [eta, setEta] = useState("");
+  const [routeCoordinates, setRouteCoordinates] = useState<
+    { latitude: number; longitude: number }[]
+  >([]);
   const mapRef = useRef<MapView>(null);
   const firstLoad = useRef(true);
   const [mapReady, setMapReady] = useState(false);
 
   useEffect(() => {
     getLocation();
+  }, []);
+
+  useEffect(() => {
+    if (!region) return;
 
     fetchBusLocation();
 
-    const interval = setInterval(fetchBusLocation, 2000);
+    const interval = setInterval(fetchBusLocation, 15000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [region]);
+  const fetchRouteDetails = async (
+    bus: any,
+    userRegion: RegionType
+  ) => {
+    if (!region) return;
+    try {
+      const res = await fetch(
+        `https://schoolbustracker-backend-parent.onrender.com/api/route?originLat=${userRegion.latitude}&originLng=${userRegion.longitude}&destLat=${bus.latitude}&destLng=${bus.longitude}`
+      );
+
+      const data = await res.json();
+
+      if (!data.success || !data.polyline) {
+        return;
+      }
+
+      console.log("Distance:", data.distanceMeters);
+      console.log("Duration:", data.duration);
+
+      if (!data.success) return;
+
+      setDistance((data.distanceMeters / 1000).toFixed(2) + " km");
+
+      const seconds = parseInt(data.duration.replace("s", ""));
+
+      const mins = Math.floor(seconds / 60);
+
+      const secs = seconds % 60;
+
+      setEta(`${mins} min ${secs} sec`);
+
+      const decoded = polyline
+        .decode(data.polyline)
+        .map(([latitude, longitude]: any) => ({
+          latitude,
+          longitude,
+        }));
+      console.log("Decoded Points:", decoded.length);
+      console.log("First Point:", decoded[0]);
+      setRouteCoordinates(decoded);
+    } catch (err) {
+      console.log(err);
+    }
+
+  };
   const getLocation = async () => {
     const { status } =
       await Location.requestForegroundPermissionsAsync();
@@ -46,12 +106,16 @@ export default function TrackingScreen({
     const location =
       await Location.getCurrentPositionAsync({});
 
-    setRegion({
+    const userRegion = {
       latitude: location.coords.latitude,
       longitude: location.coords.longitude,
       latitudeDelta: 0.01,
       longitudeDelta: 0.01,
-    });
+    };
+
+    setRegion(userRegion);
+
+    return userRegion;
   };
   const fetchBusLocation = async () => {
     try {
@@ -101,6 +165,13 @@ export default function TrackingScreen({
         setLastUpdated(
           new Date(data.updated_at).toLocaleTimeString()
         );
+        console.log("Calling fetchRouteDetails...");
+        console.log("Region:", region);
+        console.log("Bus:", location);
+
+        if (region) {
+          fetchRouteDetails(location, region);
+        }
       }
     } catch (err) {
       console.log("Tracking Error:", err);
@@ -132,6 +203,13 @@ export default function TrackingScreen({
         showsUserLocation={true}
         showsMyLocationButton={true}
       >
+        {routeCoordinates.length > 0 && (
+          <Polyline
+            coordinates={routeCoordinates}
+            strokeWidth={5}
+            strokeColor="#2563EB"
+          />
+        )}
         {/* Bus Marker */}
         {busLocation && (
           <Marker
@@ -162,10 +240,11 @@ export default function TrackingScreen({
         <Text>
           Longitude: {busLocation?.longitude || "-"}
         </Text>
+        <Text>📍 Distance : {distance || "-"}</Text>
 
-        <Text>
-          Updated: {lastUpdated || "-"}
-        </Text>
+        <Text>⏱ ETA : {eta || "-"}</Text>
+
+        <Text>Updated : {lastUpdated || "-"}</Text>
       </View>
     </View>
   );

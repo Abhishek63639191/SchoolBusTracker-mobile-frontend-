@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vision Track Parent",
     "slug": "School-Bus-Tracker",
-    "version": "1.0.5",
+    "version": "1.0.7",
     "web": {
       "favicon": "./assets/appicon.png"
     },
@@ -23,6 +23,13 @@
           "iosGoogleMapsApiKey": "AIzaSyDHJCNbCdKB9odFOMGj_mbcrh5b1D1o3AE",
           "androidGoogleMapsApiKey": "AIzaSyDHJCNbCdKB9odFOMGj_mbcrh5b1D1o3AE"
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/appicon.png",
+          "color": "#2563EB"
+        }
       ]
     ],
     "orientation": "portrait",
@@ -40,13 +47,12 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.abhishekchavan.SchoolBusTracker",
-      "versionCode": 5,
+      "versionCode": 7,
       "permissions": []
-
     },
     "extra": {
       "eas": {
-        "projectId": "51546ef2-2775-4f7e-87ed-353177d197ab"
+        "projectId": "997b249f-159b-463c-813f-d5e0b029cb9e"
       }
     }
   }
