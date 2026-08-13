@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vision Track Parent",
     "slug": "School-Bus-Tracker",
-    "version": "1.0.7",
+    "version": "1.1.2",
     "web": {
       "favicon": "./assets/appicon.png"
     },
@@ -47,7 +47,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.abhishekchavan.SchoolBusTracker",
-      "versionCode": 7,
+      "versionCode": 12,
       "permissions": []
     },
     "extra": {

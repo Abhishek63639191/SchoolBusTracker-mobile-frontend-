@@ -24,7 +24,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
   const handleLogin = async () => {
     try {
       const res = await fetch(
-        "https://schoolbustracker-backend-parent.onrender.com/api/auth/parent-login",
+        "https://schoolbustracker-backend-q5qf.onrender.com/api/auth/parent-login",
         {
           method: "POST",
           headers: {

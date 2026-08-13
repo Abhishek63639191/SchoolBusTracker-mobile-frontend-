@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   View,
@@ -15,23 +16,31 @@ export default function HomeScreen({ navigation }: { navigation: any }) {
   // const [parent, setParent] = useState<any>(null);
   const [student, setStudent] = useState<any>(null);
   const [bus, setBus] = useState<any>(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [])
+  );
 
   const loadData = async () => {
     try {
       const storedParent = await AsyncStorage.getItem("parent");
 
-      if (!storedParent) return;
+      if (!storedParent) {
+        setIsLoggedIn(false);
+        return;
+      }
 
       const parentData = JSON.parse(storedParent);
+
+      setIsLoggedIn(true);
       // setParent(parentData);
 
       // Student Details
       const studentRes = await fetch(
-        `https://schoolbustracker-backend-parent.onrender.com/api/students/parent/${parentData.id}`
+        `https://schoolbustracker-backend-q5qf.onrender.com/api/students/parent/${parentData.id}`
       );
 
       const studentJson = await studentRes.json();
@@ -41,7 +50,7 @@ export default function HomeScreen({ navigation }: { navigation: any }) {
 
         // Bus Details
         const busRes = await fetch(
-          `https://schoolbustracker-backend-parent.onrender.com/api/buses/${studentJson.student.bus_id}`
+          `https://schoolbustracker-backend-q5qf.onrender.com/api/buses/${studentJson.student.bus_id}`
         );
 
         const busJson = await busRes.json();
@@ -52,6 +61,19 @@ export default function HomeScreen({ navigation }: { navigation: any }) {
       }
     } catch (err) {
       console.log("Home Load Error:", err);
+    }
+  };
+  const handleLogout = async () => {
+    try {
+      await AsyncStorage.removeItem("parent");
+
+      setIsLoggedIn(false);
+      setStudent(null);
+      setBus(null);
+
+      navigation.navigate("Home");
+    } catch (error) {
+      console.log("Logout Error:", error);
     }
   };
   return (
@@ -85,10 +107,16 @@ export default function HomeScreen({ navigation }: { navigation: any }) {
             <View style={styles.headerRight}>
               <TouchableOpacity
                 style={styles.loginBtn}
-                onPress={() => navigation.navigate("Login")}
+                onPress={() => {
+                  if (isLoggedIn) {
+                    handleLogout();
+                  } else {
+                    navigation.navigate("Login");
+                  }
+                }}
               >
                 <Text style={styles.loginText}>
-                  Login
+                  {isLoggedIn ? "Logout" : "Login"}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -194,9 +222,16 @@ export default function HomeScreen({ navigation }: { navigation: any }) {
 
             <TouchableOpacity
               style={styles.trackBtn}
-              onPress={() => navigation.navigate("MapScreen", {
-                busId: student?.bus_id,
-              })}
+              onPress={() => {
+                if (!isLoggedIn) {
+                  alert("Please login to track the school bus.");
+                  return;
+                }
+
+                navigation.navigate("MapScreen", {
+                  busId: student?.bus_id,
+                });
+              }}
             >
               <Text style={styles.trackBtnText}>
                 📍 Track Bus Live
